@@ -86,6 +86,10 @@ Después abre `http://localhost:8000` en el navegador.
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
 
+### Tema claro / oscuro
+
+El switch de la esquina superior derecha alterna entre modo oscuro (por defecto) y modo claro. La elección se guarda en `localStorage` y se mantiene al recargar. Las piezas conservan la misma paleta en ambos temas; los colores de la interfaz son variables CSS en `style.css` (`:root` y `[data-theme="light"]`).
+
 ---
 
 ## Cómo funciona
