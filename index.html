@@ -5,8 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tetris</title>
   <link rel="stylesheet" href="style.css" />
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+    } catch (e) {}
+  </script>
 </head>
 <body>
+  <label class="theme-switch" title="Cambiar tema">
+    <span aria-hidden="true">🌙</span>
+    <input type="checkbox" id="theme-toggle" role="switch" aria-label="Modo claro" />
+    <span class="switch-track"></span>
+    <span aria-hidden="true">☀️</span>
+  </label>
+
   <h1 class="title" aria-label="Tetris">
     <span style="color:#ba68c8">T</span><span style="color:#e57373">E</span><span style="color:#ffd54f">T</span><span style="color:#81c784">R</span><span style="color:#4dd0e1">I</span><span style="color:#ffb74d">S</span>
   </h1>
