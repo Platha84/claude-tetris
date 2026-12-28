@@ -29,6 +29,7 @@ const PIECES = [
 ];
 
 const LINE_SCORES = [0, 100, 300, 500, 800];
+const GRAVITY_EVERY = 5; // líneas entre cada compactación del tablero
 
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
@@ -96,6 +97,19 @@ function merge() {
         board[current.y + r][current.x + c] = current.shape[r][c];
 }
 
+// Gravedad: cada bloque cae en su columna hasta apoyarse, eliminando los huecos
+function applyGravity() {
+  for (let c = 0; c < COLS; c++) {
+    let dest = ROWS - 1;
+    for (let r = ROWS - 1; r >= 0; r--) {
+      const v = board[r][c];
+      if (!v) continue;
+      board[r][c] = 0;
+      board[dest--][c] = v;
+    }
+  }
+}
+
 function clearLines() {
   let cleared = 0;
   for (let r = ROWS - 1; r >= 0; r--) {
@@ -107,11 +121,16 @@ function clearLines() {
     }
   }
   if (cleared) {
+    const prevLines = lines;
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
     level = Math.floor(lines / 10) + 1;
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
+    if (Math.floor(lines / GRAVITY_EVERY) > Math.floor(prevLines / GRAVITY_EVERY)) {
+      applyGravity();
+      clearLines(); // la compactación puede completar líneas nuevas
+    }
   }
 }
 
