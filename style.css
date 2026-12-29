@@ -165,7 +165,8 @@ kbd {
   align-items: center;
 }
 
-#overlay-title {
+#overlay-title,
+#pause-title {
   font-size: 28px;
   font-weight: 800;
   letter-spacing: 4px;
@@ -178,7 +179,8 @@ kbd {
   color: var(--value);
 }
 
-#restart-btn {
+#restart-btn,
+#pause-menu button {
   margin-top: 8px;
   background: var(--value);
   color: var(--bg);
@@ -192,8 +194,48 @@ kbd {
   transition: background 0.15s;
 }
 
-#restart-btn:hover {
+#restart-btn:hover,
+#pause-menu button:hover {
   background: var(--btn-hover);
+}
+
+/* ---- Menú de pausa ---- */
+#pause-menu button {
+  margin-top: 0;
+  width: 200px;
+  padding-inline: 0;
+}
+
+#pause-controls {
+  list-style: none;
+  font-size: 12px;
+  color: var(--text);
+}
+
+#pause-controls li {
+  padding: 3px 0;
+}
+
+.start-level {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.start-level select {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font: inherit;
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--muted);
 }
 
 /* ---- Switch de tema ---- */
