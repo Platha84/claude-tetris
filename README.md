@@ -17,6 +17,7 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
     - [Opción 1: abrir el archivo directamente](#opción-1-abrir-el-archivo-directamente)
     - [Opción 2: servidor local (recomendado)](#opción-2-servidor-local-recomendado)
   - [Controles](#controles)
+  - [Records](#records)
   - [Cómo funciona](#cómo-funciona)
     - [1. `index.html`](#1-indexhtml)
     - [2. `style.css`](#2-stylecss)
@@ -44,6 +45,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Gravedad**: cada 5 líneas eliminadas, los bloques caen en su columna y rellenan los huecos; las líneas que se completen así también se eliminan y puntúan.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Pantalla de inicio** y **tabla de records** local (top 5, mejor combo y máximo de líneas).
 
 ---
 
@@ -74,7 +76,7 @@ npx serve .
 php -S localhost:8000
 ```
 
-Después abre `http://localhost:8000` en el navegador.
+Después abre `http://localhost:8000` en el navegador. La partida empieza al pulsar **Jugar** en la pantalla de inicio.
 
 ---
 
@@ -94,9 +96,20 @@ El switch de la esquina superior derecha alterna entre modo oscuro (por defecto)
 
 ---
 
+## Records
+
+Se guardan en `localStorage` (clave `tetris-records`) y se muestran en la pantalla de inicio y en el overlay de **Game Over**.
+
+- **Top 5**: si la puntuación es mayor que 0 y entra en la tabla, su fila se resalta y se pide un nombre (máximo 12 caracteres). Se guarda con **Guardar** o `Enter`; al reiniciar sin guardar se registra con el nombre escrito o como «Anónimo». En caso de empate, la puntuación nueva queda detrás y, si la tabla está llena, no entra.
+- **Mejor combo**: máximo de piezas consecutivas que eliminan alguna línea. Las líneas que completa la gravedad cuentan dentro de la misma pieza.
+- **Máx. líneas**: mayor número de líneas conseguidas en una partida.
+- **Borrar records**: vacía la tabla y las estadísticas, previa confirmación.
+
+---
+
 ## Cómo funciona
 
-El juego se compone de tres archivos que cooperan:
+El juego se compone de cuatro archivos que cooperan:
 
 ### 1. `index.html`
 
@@ -104,7 +117,8 @@ Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
-- Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Un overlay para los estados **PAUSA** y **GAME OVER** (con la tabla de records).
+- Una pantalla de inicio con los records y el botón **Jugar**.
 
 ### 2. `style.css`
 
@@ -125,10 +139,14 @@ Contiene toda la lógica del juego. A grandes rasgos:
 - **Nivel y velocidad**: el nivel sube cada 10 líneas; la velocidad de caída se calcula como `max(100, 1000 − (level − 1) × 90)` milisegundos.
 - **Ghost piece** (`ghostY`): proyecta la posición final de la pieza actual hacia abajo y la dibuja con `globalAlpha = 0.2`.
 
+### 4. `records.js`
+
+Carga, valida, guarda, borra y pinta los records. Si el contenido de `localStorage` está corrupto, se empieza con una tabla vacía. Se carga antes que `game.js`.
+
 ### Flujo del juego
 
 ```
-init()
+init()                              → al cargar, con el loop congelado hasta pulsar Jugar
   ├─ createBoard()                  → matriz vacía
   ├─ next = randomPiece()
   ├─ spawn()                        → mueve next a current y genera nueva next
@@ -165,7 +183,8 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
-├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── records.js      # Records en localStorage
+├── game.js         # Lógica del Tetris
 └── README.md
 ```
 

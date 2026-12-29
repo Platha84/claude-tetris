@@ -43,8 +43,18 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeToggle = document.getElementById('theme-toggle');
+const startScreen = document.getElementById('start-screen');
+const startRecordsEl = document.getElementById('start-records');
+const playBtn = document.getElementById('play-btn');
+const gameOverRecords = document.getElementById('gameover-records');
+const gameOverTable = document.getElementById('gameover-table');
+const nameForm = document.getElementById('name-form');
+const nameInput = document.getElementById('name-input');
+const resetRecordsBtns = document.querySelectorAll('.reset-records-btn');
 
-let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId, combo;
+let started = false; // false mientras se muestra la pantalla de inicio
+let pendingRecord = false; // puntuación del top todavía sin guardar
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -159,7 +169,11 @@ function softDrop() {
 
 function lockPiece() {
   merge();
+  const prevLines = lines;
   clearLines();
+  // Combo: piezas consecutivas que eliminan alguna línea (la gravedad cuenta dentro de la misma)
+  combo = lines > prevLines ? combo + 1 : 0;
+  if (combo) updateStats(combo, lines);
   spawn();
 }
 
@@ -250,6 +264,29 @@ function endGame() {
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  showGameOverRecords();
+}
+
+// Tabla del game over; si la puntuación entra en el top, pide el nombre
+function showGameOverRecords() {
+  const records = loadRecords();
+  pendingRecord = qualifiesForTop(records, score);
+  const highlight = pendingRecord ? insertRecord(records, nameInput.value, score) : -1;
+  renderRecords(gameOverTable, records, highlight);
+  gameOverRecords.classList.remove('hidden');
+  nameForm.classList.toggle('hidden', !pendingRecord);
+  if (pendingRecord) nameInput.focus();
+}
+
+// Guarda la puntuación pendiente (una sola vez)
+function commitRecord() {
+  if (!pendingRecord) return;
+  pendingRecord = false;
+  const records = loadRecords();
+  const highlight = insertRecord(records, nameInput.value, score);
+  saveRecords(records);
+  renderRecords(gameOverTable, records, highlight);
+  nameForm.classList.add('hidden');
 }
 
 function togglePause() {
@@ -285,6 +322,10 @@ function loop(ts) {
 }
 
 function init() {
+  commitRecord(); // reiniciar sin guardar también registra la puntuación
+  nameInput.value = '';
+  gameOverRecords.classList.add('hidden');
+  combo = 0;
   board = createBoard();
   score = 0;
   lines = 0;
@@ -299,10 +340,13 @@ function init() {
   updateHUD();
   overlay.classList.add('hidden');
   cancelAnimationFrame(animId);
-  animId = requestAnimationFrame(loop);
+  if (started) animId = requestAnimationFrame(loop);
+  else draw(); // fondo estático detrás de la pantalla de inicio
 }
 
 document.addEventListener('keydown', e => {
+  // Escribir el nombre no debe disparar atajos del juego
+  if (!started || e.target === nameInput) return;
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -329,6 +373,27 @@ document.addEventListener('keydown', e => {
 
 restartBtn.addEventListener('click', init);
 
+playBtn.addEventListener('click', () => {
+  started = true;
+  startScreen.classList.add('hidden');
+  init();
+});
+
+nameForm.addEventListener('submit', e => {
+  e.preventDefault();
+  commitRecord();
+});
+
+resetRecordsBtns.forEach(btn => btn.addEventListener('click', () => {
+  btn.blur();
+  if (!confirm('¿Borrar todos los records?')) return;
+  resetRecords();
+  renderRecords(startRecordsEl, loadRecords());
+  // Solo sigue pendiente lo que ya lo estaba: no resucitar puntuaciones borradas
+  if (pendingRecord) showGameOverRecords();
+  else renderRecords(gameOverTable, loadRecords());
+}));
+
 function applyTheme(theme) {
   if (theme === 'light') document.documentElement.dataset.theme = 'light';
   else delete document.documentElement.dataset.theme;
@@ -348,4 +413,5 @@ let savedTheme = null;
 try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
 themeToggle.checked = savedTheme === 'light';
 
+renderRecords(startRecordsEl, loadRecords());
 init();
