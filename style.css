@@ -33,6 +33,103 @@
   --btn-hover: #5b82e0;
 }
 
+/* ---- Skins ---- */
+/* retro usa las variables base. Van después de los temas para poder pisarlas. */
+[data-skin="pastel"] {
+  --bg: #272333;
+  --board-bg: #322d42;
+  --border: #4a4360;
+  --grid: #3b354d;
+  --label: #9d93b8;
+  --value: #b9d7f7;
+  --muted: #b4acc8;
+  --kbd-bg: #3b354d;
+  --kbd-border: #5c5476;
+  --kbd-text: #d5cfe6;
+  --overlay-bg: rgba(39, 35, 51, 0.75);
+  --btn-hover: #d3e7fb;
+}
+
+[data-skin="pastel"][data-theme="light"] {
+  --bg: #fdf4f7;
+  --text: #4a3f55;
+  --board-bg: #fffafc;
+  --border: #ecd3de;
+  --grid: #f6e6ed;
+  --label: #8c7590;
+  --value: #7a5ea8;
+  --muted: #6f5f78;
+  --kbd-bg: #f8e8ef;
+  --kbd-border: #dfc0ce;
+  --kbd-text: #5d4d66;
+  --overlay-bg: rgba(253, 244, 247, 0.75);
+  --shadow: rgba(120, 80, 110, 0.2);
+  --btn-hover: #9a80c4;
+}
+
+/* neon: fondo negro siempre, también en modo claro */
+[data-skin="neon"] {
+  --bg: #000000;
+  --text: #e8fbff;
+  --board-bg: #000000;
+  --border: #00b7c7;
+  --grid: #0d2a33;
+  --label: #7f8cc0;
+  --value: #00f0ff;
+  --muted: #9aa5c4;
+  --kbd-bg: #0a0a14;
+  --kbd-border: #d400ff;
+  --kbd-text: #e8fbff;
+  --overlay-bg: rgba(0, 0, 0, 0.75);
+  --shadow: rgba(0, 240, 255, 0.35);
+  --btn-hover: #7ff8ff;
+}
+
+[data-skin="neon"] .title span {
+  text-shadow: 0 0 12px currentColor;
+}
+
+[data-skin="pixel"] {
+  --bg: #101820;
+  --board-bg: #18242f;
+  --border: #4a6073;
+  --grid: #22313f;
+  --label: #7f97aa;
+  --value: #f2c200;
+  --muted: #9fb0bd;
+  --kbd-bg: #22313f;
+  --kbd-border: #4a6073;
+  --kbd-text: #cfdbe4;
+  --overlay-bg: rgba(16, 24, 32, 0.75);
+  --btn-hover: #ffda4a;
+}
+
+[data-skin="pixel"][data-theme="light"] {
+  --bg: #e9e4d0;
+  --text: #2b2a22;
+  --board-bg: #f6f2e2;
+  --border: #8d8666;
+  --grid: #ddd7bd;
+  --label: #6b654a;
+  --value: #8a4b00;
+  --muted: #55503c;
+  --kbd-bg: #ddd7bd;
+  --kbd-border: #8d8666;
+  --kbd-text: #3d3929;
+  --overlay-bg: rgba(233, 228, 208, 0.75);
+  --shadow: rgba(60, 50, 20, 0.25);
+  --btn-hover: #b06000;
+}
+
+[data-skin="pixel"] body {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+[data-skin="pixel"] #board,
+[data-skin="pixel"] #next-canvas {
+  border-radius: 0;
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -194,6 +291,27 @@ kbd {
 
 #restart-btn:hover {
   background: var(--btn-hover);
+}
+
+/* ---- Selector de skin ---- */
+.skin-picker {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.skin-picker select {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
 }
 
 /* ---- Switch de tema ---- */

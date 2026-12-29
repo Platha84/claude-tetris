@@ -20,7 +20,8 @@ Implementación del clásico **Tetris** en JavaScript vanilla, usando HTML5 Canv
   - [Cómo funciona](#cómo-funciona)
     - [1. `index.html`](#1-indexhtml)
     - [2. `style.css`](#2-stylecss)
-    - [3. `game.js`](#3-gamejs)
+    - [3. `skins.js`](#3-skinsjs)
+    - [4. `game.js`](#4-gamejs)
     - [Flujo del juego](#flujo-del-juego)
   - [Tecnologías](#tecnologías)
   - [Estructura del proyecto](#estructura-del-proyecto)
@@ -44,6 +45,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
 - **Gravedad**: cada 5 líneas eliminadas, los bloques caen en su columna y rellenan los huecos; las líneas que se completen así también se eliminan y puntúan.
 - **Pausa** y **Game Over** con opción de reinicio.
+- **Skins**: cuatro apariencias intercambiables sin recargar.
 
 ---
 
@@ -90,13 +92,26 @@ Después abre `http://localhost:8000` en el navegador.
 
 ### Tema claro / oscuro
 
-El switch de la esquina superior derecha alterna entre modo oscuro (por defecto) y modo claro. La elección se guarda en `localStorage` y se mantiene al recargar. Las piezas conservan la misma paleta en ambos temas; los colores de la interfaz son variables CSS en `style.css` (`:root` y `[data-theme="light"]`).
+El switch de la esquina superior derecha alterna entre modo oscuro (por defecto) y modo claro. La elección se guarda en `localStorage` y se mantiene al recargar. Las piezas conservan la misma paleta en ambos temas (la paleta depende de la skin); los colores de la interfaz son variables CSS en `style.css` (`:root` y `[data-theme="light"]`).
+
+### Skins
+
+El selector de la esquina superior izquierda cambia la apariencia al momento, también en pausa. La elección se guarda en `localStorage` (`skin`).
+
+| Skin      | Aspecto                                                          |
+| --------- | ---------------------------------------------------------------- |
+| Retro     | Bloques cuadrados y colores planos (por defecto)                 |
+| Neon      | Fondo negro (incluso en modo claro) y brillo con `shadowBlur`    |
+| Pastel    | Colores suaves y bordes redondeados                              |
+| Pixel art | Textura de píxeles sobre cada bloque                             |
+
+Cada skin define su paleta y su función de dibujo en `skins.js`, y sus variables de interfaz en `style.css` (`[data-skin="..."]`).
 
 ---
 
 ## Cómo funciona
 
-El juego se compone de tres archivos que cooperan:
+El juego se compone de cuatro archivos que cooperan:
 
 ### 1. `index.html`
 
@@ -110,7 +125,11 @@ Define la estructura visual:
 
 Aporta el aspecto visual con estética _dark / retro arcade_: fondo oscuro, tipografía monoespaciada para los marcadores y _backdrop blur_ en los overlays.
 
-### 3. `game.js`
+### 3. `skins.js`
+
+Objeto `SKINS`: paleta de colores y función de dibujo de bloques de cada skin. Se carga antes de `game.js`.
+
+### 4. `game.js`
 
 Contiene toda la lógica del juego. A grandes rasgos:
 
@@ -165,6 +184,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
+├── skins.js        # Paletas y dibujo de bloques de cada skin
 ├── game.js         # Toda la lógica del Tetris (~300 líneas)
 └── README.md
 ```
@@ -180,10 +200,11 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `GRAVITY_EVERY` | Líneas entre cada compactación (Gravedad) | `5`                   |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
+
+La paleta de cada skin está en `SKINS.<skin>.colors`, en `skins.js`.
 
 > Si cambias `COLS`, `ROWS` o `BLOCK`, recuerda ajustar también `width` y `height` del `<canvas id="board">` en `index.html` para que coincida (`COLS × BLOCK` × `ROWS × BLOCK`).
 

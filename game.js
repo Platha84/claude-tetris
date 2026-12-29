@@ -4,18 +4,6 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 
-const COLORS = [
-  null,
-  '#4dd0e1', // I - cyan
-  '#ffd54f', // O - yellow
-  '#ba68c8', // T - purple
-  '#81c784', // S - green
-  '#e57373', // Z - red
-  '#64b5f6', // J - light blue
-  '#ffb74d', // L - orange
-  '#90a4ae', // Tuerca - gris metálico
-];
-
 const PIECES = [
   null,
   [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]], // I
@@ -43,8 +31,10 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 const themeToggle = document.getElementById('theme-toggle');
+const skinSelect = document.getElementById('skin-select');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let activeSkin = SKINS.retro; // preferencia del usuario: init() no la resetea
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -180,14 +170,11 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
+  // save/restore: que la skin no filtre alpha, sombras ni estilos
+  context.save();
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  activeSkin.draw(context, x * size, y * size, size, activeSkin.colors[colorIndex]);
+  context.restore();
 }
 
 function drawGrid() {
@@ -344,8 +331,39 @@ themeToggle.addEventListener('change', () => {
   themeToggle.blur(); // evita que Space (caída) vuelva a activar el switch
 });
 
+function applySkin(name) {
+  const skin = Object.prototype.hasOwnProperty.call(SKINS, name) ? name : 'retro';
+  activeSkin = SKINS[skin];
+  document.documentElement.dataset.skin = skin;
+  skinSelect.value = skin;
+  draw();
+  drawNext();
+}
+
+skinSelect.addEventListener('change', () => {
+  try { localStorage.setItem('skin', skinSelect.value); } catch (e) {}
+  applySkin(skinSelect.value);
+  skinSelect.blur(); // devuelve el teclado al juego
+});
+
+// Las teclas pulsadas en el selector no deben mover la pieza. Si conserva el foco
+// (p. ej. al reelegir la misma skin), una tecla de juego no debe cambiar la skin:
+// se anula y se devuelve el teclado al juego.
+const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyX', 'KeyP', 'Escape'];
+skinSelect.addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (GAME_KEYS.includes(e.code)) {
+    e.preventDefault();
+    skinSelect.blur();
+  }
+});
+
 let savedTheme = null;
 try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
 themeToggle.checked = savedTheme === 'light';
 
 init();
+
+let savedSkin = null;
+try { savedSkin = localStorage.getItem('skin'); } catch (e) {}
+applySkin(savedSkin);

@@ -8,10 +8,22 @@
   <script>
     try {
       if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+      const skin = localStorage.getItem('skin');
+      if (skin) document.documentElement.dataset.skin = skin;
     } catch (e) {}
   </script>
 </head>
 <body>
+  <label class="skin-picker">
+    <span class="label">SKIN</span>
+    <select id="skin-select">
+      <option value="retro">Retro</option>
+      <option value="neon">Neon</option>
+      <option value="pastel">Pastel</option>
+      <option value="pixel">Pixel art</option>
+    </select>
+  </label>
+
   <label class="theme-switch" title="Cambiar tema">
     <span aria-hidden="true">🌙</span>
     <input type="checkbox" id="theme-toggle" role="switch" aria-label="Modo claro" />
@@ -68,6 +80,7 @@
     </div>
   </div>
 
+  <script src="skins.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
